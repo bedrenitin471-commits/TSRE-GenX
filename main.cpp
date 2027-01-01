@@ -31,6 +31,7 @@
 #include "Game.h"
 #include "RouteEditorWindow.h"
 #include "LoadWindow.h"
+#include <QFileDialog>
 #include "ConEditorWindow.h"
 #include "ShapeViewerWindow.h"
 #include "MapWindow.h"
@@ -283,6 +284,8 @@ CommandLineParseResult parseCommandLineArgs(QCommandLineParser &parser){
     parser.addOption(RouteOption);
     const QCommandLineOption AceConvOption("aceconv", "Run Ace Converter.");
     parser.addOption(AceConvOption);
+    const QCommandLineOption ConEditOption("conedit", "Run Consist Editor.");
+    parser.addOption(ConEditOption);
     /// EFO New Option
     const QCommandLineOption RouteEditOption("routeedit", "Run Route Editor.");
     parser.addOption(RouteEditOption);
@@ -326,6 +329,9 @@ CommandLineParseResult parseCommandLineArgs(QCommandLineParser &parser){
     
     if (parser.isSet(ShapeViewOption)) {
         consoleArgs["SV"] = "TRUE";
+    }
+    if (parser.isSet(ConEditOption)) {
+        consoleArgs["CE"] = "TRUE";
     }
     if (parser.isSet(AceConvOption)) {
         consoleArgs["ACE"] = "TRUE";
@@ -599,6 +605,17 @@ int main(int argc, char *argv[]){
     if(mainLoadConsistEditor){
         qDebug() << "Run Main Load consist editor";
         LoadConsistEditorFromMainLoad(mainLoadConsistRoot);
+        return finishApplication(app, singleInstance);
+    }
+
+    if(consoleArgs["CE"] == "TRUE"){
+        QString root = consoleArgs["ROOT"].isEmpty() ? Game::root : consoleArgs["ROOT"];
+        if(!Game::checkCERoot(root))
+            root = QFileDialog::getExistingDirectory(NULL, "Apna MSTS folder chuniye (jisme TRAINS hai)");
+        if(root.isEmpty())
+            return 0;
+        qDebug() << "Run consist editor" << root;
+        LoadConsistEditorFromMainLoad(root);
         return finishApplication(app, singleInstance);
     }
 

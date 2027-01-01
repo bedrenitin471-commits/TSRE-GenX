@@ -35,6 +35,20 @@ jobs:
           ldd dist/TSRE5.exe dist/platforms/*.dll | awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u | xargs -I{} cp -n {} dist/
           printf 'start TSRE5.exe --conedit\r\n' > "dist/NitinConsistEditor.bat"
           cp LICENSE.md dist/
+      - name: Check that the editor starts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force testroot/trains/trainset, testroot/trains/consists | Out-Null
+          Copy-Item -Recurse dist smoke
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $root = (Resolve-Path testroot).Path
+          $p = Start-Process -FilePath smoke/TSRE5.exe -ArgumentList "--conedit","--root",$root -PassThru
+          Start-Sleep -Seconds 30
+          $alive = -not $p.HasExited
+          Get-Content smoke/tsre-log-*.txt
+          if (-not $alive) { throw "Editor closed, exit code $($p.ExitCode)" }
+          if (-not (Select-String -Path smoke/tsre-log-*.txt -Pattern "Run consist editor" -Quiet)) { throw "Consist editor did not start" }
+          Stop-Process -Id $p.Id
       - uses: actions/upload-artifact@v4
         with:
           name: Nitin-Consist-Editor
