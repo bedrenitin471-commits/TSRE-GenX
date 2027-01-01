@@ -54,6 +54,7 @@ private:
     QLineEdit totalVal;
     QLineEdit addNum;
     QLineEdit searchBox;
+    QTimer searchDelay;
 };
 
 #endif	/* ENGLISTWIDGET_H */

@@ -82,8 +82,13 @@ EngListWidget::EngListWidget() : QWidget(){
                       this, SLOT(fs(QString)));
     QObject::connect(&couplingType, SIGNAL(textActivated(QString)),
                       this, SLOT(fs(QString)));
-    QObject::connect(&searchBox, SIGNAL(textEdited(QString)),
-                      this, SLOT(fs(QString)));
+    // Nitin Consist Editor: rebuild the list when typing pauses, not per letter.
+    searchDelay.setSingleShot(true);
+    searchDelay.setInterval(200);
+    QObject::connect(&searchBox, &QLineEdit::textEdited,
+                      this, [this]{ searchDelay.start(); });
+    QObject::connect(&searchDelay, &QTimer::timeout,
+                      this, [this]{ fs(QString()); });
     
     QObject::connect(&items, SIGNAL(itemSelectionChanged()),
                       this, SLOT(itemsSelected()));
@@ -123,6 +128,8 @@ void EngListWidget::fillEngList(){
 }
 
 void EngListWidget::fillEngList(QString engFilter, QString couplingFilter, QString searchFilter){
+    // Refilling must not count as a click, which would load a 3D model.
+    const QSignalBlocker quiet(&items);
     items.clear();
         
     Eng * e;

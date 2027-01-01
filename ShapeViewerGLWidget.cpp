@@ -8,6 +8,7 @@
  *  See LICENSE.md or https://www.gnu.org/licenses/gpl.html
  */
 
+#include <QScopedValueRollback>
 #include "ShapeViewerGLWidget.h"
 #include <QMouseEvent>
 #include <QOpenGLShaderProgram>
@@ -185,6 +186,9 @@ void ShapeViewerGLWidget::fillCurrentContentHierarchyInfo(QVector<ContentHierarc
 }
 
 void ShapeViewerGLWidget::paintGL() {
+    // Nitin Consist Editor: read and parse models on worker threads, so that
+    // clicking an engine or coach does not freeze the window.
+    QScopedValueRollback<bool> backgroundReads(GLUU::get()->streamShapeReads, true);
     Game::currentShapeLib = currentShapeLib;
     //Game::currentEngLib = currentEngLib;
     // A Qt composition or transparent pass may leave depth writes disabled.
