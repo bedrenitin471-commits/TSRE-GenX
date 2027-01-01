@@ -1,0 +1,41 @@
+name: Build Nitin Consist Editor
+
+on:
+  push:
+    branches: [nitin-consist-editor]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            zip
+          pacboy: >-
+            gcc:p cmake:p ninja:p qt6-base:p qt6-websockets:p freeglut:p
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build --target TSRE5
+      - name: Package
+        run: |
+          cmake --install build --prefix dist
+          windeployqt6 --release dist/TSRE5.exe
+          ldd dist/TSRE5.exe dist/platforms/*.dll | awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u | xargs -I{} cp -n {} dist/
+          printf 'start TSRE5.exe --conedit\r\n' > "dist/NitinConsistEditor.bat"
+          cp LICENSE.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitin-Consist-Editor
+          path: dist

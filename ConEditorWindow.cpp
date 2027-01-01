@@ -244,7 +244,7 @@ ConEditorWindow::ConEditorWindow()
     main->setLayout(mbox);
     this->setCentralWidget(main);
     
-    setWindowTitle(Game::AppName+" "+Game::AppVersion+" Consist Editor");
+    setWindowTitle("Nitin Consist Editor");
     QStatusBar *rootStatusBar = statusBar();
     rootStatusBar->setSizeGripEnabled(false);
     rootStatusBar->setMinimumHeight(
