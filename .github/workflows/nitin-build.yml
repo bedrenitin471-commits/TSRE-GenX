@@ -33,7 +33,7 @@ jobs:
           cmake --install build --prefix dist
           windeployqt6 --release dist/TSRE5.exe
           ldd dist/TSRE5.exe dist/platforms/*.dll | awk '$3 ~ /^\/ucrt64\// {print $3}' | sort -u | xargs -I{} cp -n {} dist/
-          printf 'start TSRE5.exe --conedit\r\n' > "dist/NitinConsistEditor.bat"
+          printf '@echo off\r\nstart "" "%%~dp0TSRE5.exe" --conedit\r\n' > "dist/NitinConsistEditor.bat"
           cp LICENSE.md dist/
       - name: Check that the editor starts
         shell: pwsh
