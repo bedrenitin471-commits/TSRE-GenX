@@ -66,6 +66,13 @@ ConEditorWindow::ConEditorWindow()
     : QMainWindow() {
     Game::shadowsEnabled = 0;
     Game::fogDensity = 0;
+    // Nitin Consist Editor: always show metric units (km/h, m, t).
+    Game::convertDistance = 1;
+    Game::convertMass = 1;
+    Game::convertSpeed = 1;
+    Game::convertUnitD = " m";
+    Game::convertUnitM = " t";
+    Game::convertUnitS = " km/h";
     Vec3::set((float*)Game::sunLightDirection,-1.0,0.0,0.0);
     aboutWindow = new AboutWindow(this);
     englib = new EngLib();
