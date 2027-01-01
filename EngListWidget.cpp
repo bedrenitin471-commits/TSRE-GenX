@@ -14,6 +14,20 @@
 #include "Eng.h"
 #include "Game.h"
 #include "GuiFunct.h"
+#include "EngNameSort.h"
+
+namespace {
+class EngItem : public QListWidgetItem {
+public:
+    EngItem(const QString &name, QListWidget *list, int id)
+        : QListWidgetItem(name, list, id), sortKey(EngNameSort::key(name)) {}
+    bool operator<(const QListWidgetItem &other) const override {
+        return sortKey < static_cast<const EngItem&>(other).sortKey;
+    }
+private:
+    QString sortKey;
+};
+}
 
 
 EngListWidget::EngListWidget() : QWidget(){
@@ -120,9 +134,10 @@ void EngListWidget::fillEngList(QString engFilter, QString couplingFilter, QStri
         if(e->loaded !=1) continue;
         if(!e->engFilter(engFilter)) continue;
         if(!e->couplingFilter(couplingFilter)) continue;
-        if(!e->searchFilter(searchFilter)) continue;
+        if(!e->searchFilter(searchFilter)
+                && !EngNameSort::matches(e->displayName, searchFilter)) continue;
         
-        new QListWidgetItem ( e->displayName, &items, i);
+        new EngItem(e->displayName, &items, i);
     }
 
     items.sortItems(Qt::AscendingOrder);
