@@ -32,6 +32,7 @@
 #include "RouteEditorWindow.h"
 #include "LoadWindow.h"
 #include <QFileDialog>
+#include <QSettings>
 #include "ConEditorWindow.h"
 #include "ShapeViewerWindow.h"
 #include "MapWindow.h"
@@ -609,11 +610,16 @@ int main(int argc, char *argv[]){
     }
 
     if(consoleArgs["CE"] == "TRUE"){
-        QString root = consoleArgs["ROOT"].isEmpty() ? Game::root : consoleArgs["ROOT"];
+        // Remember the chosen folder, so that it is asked for only once.
+        QSettings saved("NitinConsistEditor", "NitinConsistEditor");
+        QString root = consoleArgs["ROOT"].isEmpty()
+                ? saved.value("root", Game::root).toString() : consoleArgs["ROOT"];
         if(!Game::checkCERoot(root))
             root = QFileDialog::getExistingDirectory(NULL, "Apna MSTS folder chuniye (jisme TRAINS hai)");
         if(root.isEmpty())
             return 0;
+        if(Game::checkCERoot(root))
+            saved.setValue("root", root);
         qDebug() << "Run consist editor" << root;
         LoadConsistEditorFromMainLoad(root);
         return finishApplication(app, singleInstance);
