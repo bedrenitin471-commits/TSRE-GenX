@@ -155,6 +155,13 @@ private:
     QVector<int> engSets;
     
     Consist *currentCon = NULL;
+    // Nitin Consist Editor (NitinTools.cpp)
+    void setupNitinTools();
+    void nitinTrack();
+    void nitinUndo(bool redo);
+    void nitinDeleteWagons();
+    void nitinSaveRake();
+    void nitinReplaceRake();
     Eng *currentEng = NULL;
     bool showingMissingFileIdentity = false;
     Camera *conCamera;

@@ -11,6 +11,7 @@ struct Change {
     double speedKmph = 0;     // 0 = leave as is
     int powerPercent = 100;
     int brakePercent = 100;
+    int gripPercent = 100;    // wheel/rail adhesion
     QString hornIn[3];        // cab sound .wav path; empty = leave as is
     QString hornOut[3];       // outside sound .wav path
     bool onlyThisLoco = true;

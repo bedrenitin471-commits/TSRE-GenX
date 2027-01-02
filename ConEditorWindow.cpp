@@ -9,7 +9,6 @@
  */
 
 #include "ConEditorWindow.h"
-#include "LocoTuneDialog.h"
 #include <QDebug>
 #include "EngLib.h"
 #include "ConLib.h"
@@ -304,18 +303,6 @@ ConEditorWindow::ConEditorWindow()
     engMenu = menuBar()->addMenu(tr("&Eng"));
     eFindCons = new QAction(tr("&Find Consists"), this); 
     engMenu->addAction(eFindCons);
-    // Nitin Consist Editor: speed, power, brake and horns of the selected engine.
-    QAction *eTune = new QAction("Loco Tuning (speed, brake, horn)...", this);
-    engMenu->addAction(eTune);
-    QObject::connect(eTune, &QAction::triggered, this, [this]{
-        if(currentEng == NULL){
-            QMessageBox::information(this, "Loco Tuning", "Pehle list mein se koi engine chuniye.");
-            return;
-        }
-        const QString file = currentEng->path + "/" + currentEng->name;
-        if(showLocoTuneDialog(file, this))
-            QMessageBox::information(this, "Loco Tuning", "Naya data dekhne ke liye editor dobara kholiye.");
-    });
     QObject::connect(eFindCons, SIGNAL(triggered(bool)), this, SLOT(eFindConsistsByEng()));
     eOpenInExtEditor = new QAction(tr("&Open in external editor"), this); 
     engMenu->addAction(eOpenInExtEditor);
@@ -392,6 +379,7 @@ ConEditorWindow::ConEditorWindow()
     aboutAction = new QAction(tr("&About"), this);
     QObject::connect(aboutAction, SIGNAL(triggered()), this, SLOT(about()));
     helpMenu->addAction(aboutAction);
+    setupNitinTools();
     
     QObject::connect(eng1, SIGNAL(engListSelected(int)),
                       this, SLOT(engListSelected(int)));
@@ -1002,6 +990,7 @@ void ConEditorWindow::showCurrentEngFileIdentity(){
 //////  EFO this is where the measurements are calculated for a consist
 
 void ConEditorWindow::refreshCurrentCon(){
+    nitinTrack();
     if(showingMissingFileIdentity)
         showCurrentEngFileIdentity();
     units->setCon(currentCon);

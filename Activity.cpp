@@ -355,6 +355,8 @@ void Activity::save() {
     tpath = path+"/"+name;
     tpath.replace("//", "/");
     qDebug() << tpath;
+    if(QFile::exists(tpath) && !QFile::exists(tpath + ".nitinbak"))
+        QFile::copy(tpath, tpath + ".nitinbak");
     QFile file(tpath);
 
     if(!file.open(QIODevice::WriteOnly | QIODevice::Text)){

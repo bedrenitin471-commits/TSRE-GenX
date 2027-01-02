@@ -956,6 +956,8 @@ void Consist::save(){
     spath = path + "/" + name;
     spath.replace("//", "/");
     if(Game::debugOutput) qDebug() << "Consist save: " << spath;
+    if(QFile::exists(spath) && !QFile::exists(spath + ".nitinbak"))
+        QFile::copy(spath, spath + ".nitinbak");
     QFile file(spath);
     
     

@@ -128,6 +128,22 @@ void scaleKey(QString &s, const QString &key, double factor){
     }
 }
 
+// Third number of "ORTSCurtius_Kniffler ( A B C D )" is the adhesion that
+// remains at speed: raising it means less wheel slip.
+void scaleGrip(QString &s, double factor){
+    if(factor == 1.0) return;
+    static const QRegularExpression rx(
+        "\\bORTSCurtius_Kniffler\\s*\\(\\s*[0-9.]+\\s+[0-9.]+\\s+([0-9]*\\.?[0-9]+)", CI);
+    int from = 0;
+    while(true){
+        const auto m = rx.match(s, from);
+        if(!m.hasMatch()) return;
+        const QString v = QString::number(m.captured(1).toDouble() * factor, 'f', 3);
+        s.replace(m.capturedStart(1), m.capturedLength(1), v);
+        from = m.capturedStart(1) + v.size();
+    }
+}
+
 // Curve tables: "key ( throttle ( speed force speed force ... ) ... )".
 void scaleCurves(QString &s, const QString &key, double speed, double force){
     if(speed == 1.0 && force == 1.0) return;
@@ -175,6 +191,7 @@ double speedOf(const QString &s){
 void tune(QString &s, const LocoTune::Change &c, double ratio){
     const double power = c.powerPercent / 100.0, brake = c.brakePercent / 100.0;
     scaleKey(s, "MaxVelocity", ratio);
+    scaleGrip(s, c.gripPercent / 100.0);
     for(const char *k : {"MaxPower", "MaxForce", "MaxContinuousForce"}) scaleKey(s, k, power);
     for(const char *k : {"MaxBrakeForce", "DynamicBrakesMaximumForce"}) scaleKey(s, k, brake);
     scaleCurves(s, "ORTSMaxTractiveForceCurves", ratio, power);

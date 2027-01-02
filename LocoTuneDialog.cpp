@@ -61,6 +61,10 @@ bool showLocoTuneDialog(const QString &engFile, QWidget *parent){
     form->addRow("Max speed", &speed);
     form->addRow("Power (100% = abhi jitni)", &power);
     form->addRow("Brake (100% = abhi jitna)", &brake);
+    QSpinBox grip;
+    grip.setRange(100, 200);
+    grip.setSuffix(" %");
+    form->addRow("Grip (zyada = wheel slip kam)", &grip);
 
     const QString soundDir = info.internalSms.isEmpty()
             ? QFileInfo(engFile).path() : QFileInfo(info.internalSms).path();
@@ -96,6 +100,7 @@ bool showLocoTuneDialog(const QString &engFile, QWidget *parent){
         if(speed.isEnabled() && qAbs(speed.value() - info.speedKmph) > 0.05) c.speedKmph = speed.value();
         c.powerPercent = power.value();
         c.brakePercent = brake.value();
+        c.gripPercent = grip.value();
         c.onlyThisLoco = scope.currentIndex() == 0;
         for(int i = 0; i < 3; ++i){
             c.hornIn[i] = in[i]->text().trimmed();
