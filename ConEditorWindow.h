@@ -162,6 +162,7 @@ private:
     void nitinDeleteWagons();
     void nitinSaveRake();
     void nitinReplaceRake();
+    void nitinOpenRake();
     Eng *currentEng = NULL;
     bool showingMissingFileIdentity = false;
     Camera *conCamera;

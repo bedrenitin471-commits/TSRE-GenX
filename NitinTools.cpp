@@ -19,6 +19,7 @@ struct History {
     QVector<QVector<NitinRake::Unit>> undo, redo;
 };
 QHash<Consist*, History> histories;
+QHash<Consist*, QString> openedRake;   // consist opened from a rake -> rake name
 
 QVector<NitinRake::Unit> snapshot(const Consist *con){
     QVector<NitinRake::Unit> out;
@@ -100,7 +101,8 @@ void ConEditorWindow::nitinSaveRake(){
     }
     bool ok = false;
     const QString name = QInputDialog::getText(this, "Save as rake",
-            "Rake ka naam (jaise LHB Rajdhani):", QLineEdit::Normal, "", &ok).trimmed();
+            "Rake ka naam (jaise LHB Rajdhani):", QLineEdit::Normal,
+            openedRake.value(currentCon), &ok).trimmed();
     if(!ok || name.isEmpty()) return;
     const QString file = NitinRake::fileFor(rakeDir(), name);
     if(QFile::exists(file) && QMessageBox::question(this, "Save as rake",
@@ -110,6 +112,39 @@ void ConEditorWindow::nitinSaveRake(){
         statusBar()->showMessage("Rake save ho gaya: " + name, 5000);
     else
         QMessageBox::warning(this, "Save as rake", "Rake save nahi hua:\n" + file);
+}
+
+// Opens a saved rake as a new consist, to look at it and edit it.
+void ConEditorWindow::nitinOpenRake(){
+    if(con1->isActivity()){
+        QMessageBox::information(this, "Rake kholo", "Pehle Show mein Consists chuniye.");
+        return;
+    }
+    QStringList names;
+    for(const QString &f : QDir(rakeDir()).entryList({"*.rake"}, QDir::Files, QDir::Name))
+        names << QFileInfo(f).completeBaseName();
+    if(names.isEmpty()){
+        QMessageBox::information(this, "Rake kholo", "Koi rake nahi mila. Rake is folder mein rehte hain:\n" + rakeDir());
+        return;
+    }
+    bool ok = false;
+    const QString name = QInputDialog::getItem(this, "Rake kholo", "Rake chuniye:", names, 0, false, &ok);
+    if(!ok) return;
+    QVector<NitinRake::Unit> rake;
+    if(!NitinRake::load(NitinRake::fileFor(rakeDir(), name), rake)){
+        QMessageBox::warning(this, "Rake kholo", "Rake file nahi khuli.");
+        return;
+    }
+    for(int i = 0; i < rake.size(); i++)
+        rake[i].uid = i;
+    newConsist();
+    if(currentCon == NULL) return;
+    openedRake[currentCon] = name;
+    put(currentCon, rake);
+    cFileNameSelected("NITIN " + name);
+    cDisplayNameSelected("NITIN " + name);
+    refreshCurrentCon();
+    statusBar()->showMessage("Rake khul gaya. Badlaav ke baad Nitin Tools > Save as rake dabaiye.", 10000);
 }
 
 void ConEditorWindow::nitinReplaceRake(){
@@ -165,6 +200,7 @@ void ConEditorWindow::nitinReplaceRake(){
 
 void ConEditorWindow::setupNitinTools(){
     QMenu *menu = menuBar()->addMenu("&Nitin Tools");
+    menu->addAction("Rake kholo (dekho / edit)...", this, [this]{ nitinOpenRake(); });
     menu->addAction("Replace with rake...", this, [this]{ nitinReplaceRake(); });
     menu->addAction("Save as rake...", this, [this]{ nitinSaveRake(); });
     menu->addAction("Delete all wagons", this, [this]{ nitinDeleteWagons(); });
